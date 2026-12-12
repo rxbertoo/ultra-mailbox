@@ -1,0 +1,25 @@
+name: UltraMailBox
+version: '${project.version}'
+main: io.github.mazapan.ultramailbox.UltraMailBox
+author: Maazapan
+api-version: 1.16
+softdepend:
+  - PlaceholderAPI
+  - MultiverseCore
+  - PlotSquared
+  - WorldGuard
+  - Vault
+  - ProtocolLib
+  - My_Worlds
+  - SlimeWorldManager
+  - MultiWorld
+  - WorldManager
+  - BSkyBlock
+
+commands:
+  mail:
+  sendto:
+  mailbox:
+    aliases:
+      - ultramailbox
+

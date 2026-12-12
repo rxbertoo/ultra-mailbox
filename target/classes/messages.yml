@@ -1,0 +1,40 @@
+#############################################################################
+    #    __  __                                                       #
+    #   |  \/  |   ___   ___   ___    __ _    __ _    ___   ___       #
+    #   | |\/| |  / _ \ / __| / __|  / _` |  / _` |  / _ \ / __|      #
+    #   | |  | | |  __/ \__ \ \__ \ | (_| | | (_| | |  __/ \__ \      #
+    #   |_|  |_|  \___| |___/ |___/  \__,_|  \__, |  \___| |___/      #
+    #                                        |___/                    #
+#############################################################################
+#-                      *\ Created by Maazapan © /*                        -#
+#############################################################################
+
+error-max-mailbox: "&c&lERROR &fYou can't place more mailboxes."
+success-send-letter: "&fYou have sent a letter &asuccessfully"
+success-send-item: "&fYou have sent a gif &asuccessfully"
+target-send-letter: "&fYou have received a new letter go to your mailbox to read it"
+target-send-item: "&fYou have received a gif go to your mailbox to get it"
+notify-enter-player: "&fYou have &a%amount% &funread letters, go to your mailbox."
+no-permission: "&cYou do not have permissions to use this."
+no-mailbox: "&cYou don't have a mailbox"
+no-permission-customize: "&fYou can't use this mailbox skin, &7you can buy it in the store"
+mailbox-disabled: "&fThis player cannot receive letters."
+mailbox-disabled-status: "&fYour mailbox is now %status-mailbox-disabled%"
+mailbox-customize: "&fYour mailbox style has changed to &a%name%"
+mailbox-list: "&fThese are the mailboxes placed: "
+mailbox-empty: "&cNo mailbox has been placed."
+hooks-deny: "&cYou can't place a mailbox here."
+disable-messages: "&fHas %status-message-disabled% &fthe messages of your mailbox"
+unowned-mailbox: "&fMailBox of &b%player%"
+mailbox-full: "&c%player%'s &fmailbox is full "
+disable-particles: "&fThe particles in your mailbox have been %status-particles-disabled%"
+max-pages: "&cYou have reached the maximum amount of pages, limit is &e%max%"
+no-money: "&cYou need &e$%cost% &cto send this letter."
+no-found-mailstand: "&cYour mailbox was not found, please place one."
+writable-book: "&cThe book needs to be signed in order to send it"
+search-player: "&7Write the name of the player you want to send the letter,&f to exit write &a&lEXIT"
+sneak-remove: "&cYou need to be sneaking to remove the mailbox"
+titles:
+  received-letter: "&e&lMailBox;&b✉ &8| &fNew Letter check MailBox"
+  received-item: "&e&lMailBox;&b✉ &8| &fNew Gif check MailBox"
+  search-player: "&e&lMailbox;&b✉ &fWrite the name in the chat"

@@ -1,0 +1,805 @@
+###############################################################################################
+#     _   _   _   _                    __  __           _   _   ____                      #
+#    | | | | | | | |_   _ __    __ _  |  \/  |   __ _  (_) | | | __ )    ___   __  __     #
+#    | | | | | | | __| | '__|  / _` | | |\/| |  / _` | | | | | |  _ \   / _ \  \ \/ /     #
+#    | |_| | | | | |_  | |    | (_| | | |  | | | (_| | | | | | | |_) | | (_) |  >  <      #
+#     \___/  |_| \__|  |_|    \__,_|  |_|  |_|  \__,_| |_| |_| |____/   \___/  /_/\_\     #
+#                                                                                         #
+###############################################################################################
+#-                              *\ Created by Maazapan © /*                                  -#
+###############################################################################################
+
+config:
+
+  # You can modify the prefix found in each of the commands
+  # simply by changing the text.
+  prefix: " &b❖ &8| &e&lMailBox &8: &r"
+
+  # Activate and deactivate the Reminder message
+  # that you have unread letters from your mailbox.
+  join-message:
+    delay-on-join: 3
+    enable: true
+
+  books-config:
+    # Activate the option to use colors in the books.
+    colored-books: true
+    #This option allows you to have a page limit in a book, it is useful to avoid dupes or bugs with books.
+    max-pages:
+      enable: true
+      pages: 10
+
+  # Delete letter when you use right click on it.
+  delete-letter: true
+
+  # Send letters to yourself, can be used to check that everything is working properly.
+  send-yourself: true
+
+  # You need sneak to remove mailbox.
+  sneak-remove-mailbox: true
+
+  # Send items through the mailbox.
+  send-items-mailbox: true
+
+  # This creates a virtual mailbox for the player when they first log in to the server.
+  # This is useful for servers that have a lobby and want to have a mailbox.
+  join-mail-data: false
+
+  # Check the plugin is had update.
+  plugin-updates: true
+
+  # Items found on this list cannot be sent by mailbox.
+  black-list-items:
+    - 'BEDROCK'
+    - 'TNT'
+
+  # This is a date format, it is used in the creation of the letters,
+  # and it has to follow an order so that it can work correctly, you can see the order on this page
+  #
+  # Docs: https://docs.oracle.com/javase/7/docs/api/java/text/SimpleDateFormat.html
+  date-format: "dd MMMM yyyy HH:mm"
+
+  # It checks if the player is in a world and if that world is in the list,
+  # he will not be able to place the mailbox.
+  disable-worlds:
+    enable: false
+    worlds:
+      - 'test_world'
+
+  # Use your own MySQL database, by activating the option below, the default database is SQLite.
+  database:
+    enable: false
+    host: 'localhost'
+    port: 3306
+    database: 'minecraft'
+    username: 'username'
+    password: 'password'
+
+  # Hooks with the plugin is compatible.
+  hooks:
+    # Vault economy hook.
+    vault-economy:
+      enable: false
+      cost: 1000
+
+    # Discord hook will send to a channel the logs of each time a letter is sent to a player,
+    # It is very useful for staff management.
+    discord-logs:
+      enable: false
+      webhook-url: 'https://discord.com/api/webhooks/'
+      embed-config:
+        title: 'MailBox Letters Logs'
+        description: '¡A new letter has been sent!'
+        color: "#F75050"
+        fields:
+          - ":mailbox_with_mail: **Author:** :: `%author%` :: true"
+          - ":busts_in_silhouette: **Target:** :: `%target%` :: true"
+          - ":mailbox: **Message:** :: `%message%` :: false"
+        footer: "UltraMailBox Admin Logs %date%"
+        thumbnail: 'https://mc-heads.net/avatar/%author%'
+
+  # Placeholder that changes if the player already opens the letter.
+  mail-letter-read:
+    # This message will appear if the player has already opened the letter.
+    read: "&fThis letter has already been read "
+    # This message will appear if the player did not open the letter.
+    unread: "&c&LNEW! &fYou have not opened this letter"
+
+  # This message will appear if the player did not open the letter.
+  permissions:
+    give-command: ultramailbox.cmd.give
+    help-command: ultramailbox.cmd.help
+    reload-command: ultramailbox.cmd.reload
+    remove-command: ultramailbox.cmd.remove
+    list-command: ultramailbox.cmd.list
+    open-mailbox-command: ultramailbox.cmd.open
+    everyone-command: ultramailbox.cmd.all
+    send-command: ultramailbox.cmd.send
+
+  # These are all the sounds that you can change, follow the format to
+  # avoid an error with the sounds.
+  #
+  # Docs: https://hub.spigotmc.org/javadocs/bukkit/org/bukkit/Sound.html
+  sounds:
+    place-mailbox: BLOCK_WOOD_PLACE;10;0.5
+    remove-mailbox: BLOCK_WOOD_BREAK;10;0.5
+    open-mailbox: BLOCK_WOODEN_TRAPDOOR_OPEN;1;0.7
+    select-player: BLOCK_LEVER_CLICK;1;1
+    error-letter-mailbox: BLOCK_WOODEN_DOOR_CLOSE;10;2
+    success-send-letter: ENTITY_VILLAGER_YES;1;1
+    letter-receive: ENTITY_PLAYER_LEVELUP;1;2
+    delete-letter: UI_LOOM_TAKE_RESULT;1;2
+    sucess-customize: ENTITY_PLAYER_LEVELUP;1;1.5
+
+# Everything related to the mailbox is in this section
+mailbox:
+
+  # Make it possible to spawn particles in the mailbox when
+  # the player has unread letters.
+  mailbox-particles:
+    enable: true
+    y-distance: 2
+    amount: 5
+    # All the particles you can use are on this page.
+    # Docs: https://hub.spigotmc.org/javadocs/spigot/org/bukkit/Particle.html
+    particle: VILLAGER_HAPPY
+
+  # Make it possible to craft the mailbox only by activating this option.
+  crafting-recipe:
+    enable: true
+    # By activating this option you need a permission when crafting a mailbox.
+    mailbox-permission:
+      enable: false
+      permission: "ultramailbox.mailbox.craft"
+    pattern:
+      - "$ A $"
+      - "$ C B"
+      - "$ E $"
+    recipe:
+      'E': OAK_FENCE
+      'A': IRON_INGOT
+      'B': PAPER
+      'C': WRITABLE_BOOK
+
+  # Mailbox block you can get this item with /mailbox give command
+  mailbox-item:
+    id: PLAYER_HEAD
+    display_name: "&aMailBox"
+    texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvYjRiZDlkZDEyOGM5NGMxMGM5NDVlYWRhYTM0MmZjNmQ5NzY1ZjM3YjNkZjJlMzhmN2IwNTZkYzdjOTI3ZWQifX19"
+    lore:
+      - '&8UltraMailBox'
+      - ''
+      - '&fReceive and send letters'
+      - '&fto other players.'
+      - ''
+      - '&7Place it on the ground to'
+      - '&7create your own mailbox.'
+      - ''
+      - ' &e➟ Right Click to place      '
+
+  # - MailBox ArmorStand
+  # These are the mailbox armor stands, you can add more armor stands to the list,
+  # and they will be added to the mailbox, follow the order it may cause errors if you don't follow it.
+  armor-stand:
+    mailbox-default:
+      mailbox-stand:
+        '1':
+          stand-head: PLAYER_HEAD
+          texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvYjRiZDlkZDEyOGM5NGMxMGM5NDVlYWRhYTM0MmZjNmQ5NzY1ZjM3YjNkZjJlMzhmN2IwNTZkYzdjOTI3ZWQifX19"
+          clickable: true
+          y-distance: 0.0
+        '2':
+          stand-head: OAK_FENCE
+          y-distance: -0.4
+        '3':
+          stand-head: OAK_FENCE
+          y-distance: -0.84
+        '4':
+          hologram: "&e&lRIGHT CLICK"
+          y-distance: 1
+        '5':
+          hologram: "&bMailBox"
+          y-distance: 1.3
+
+    mailbox-rainbow:
+      permission: "ultramailbox.mailbox.rainbow"
+      mailbox-stand:
+        '1':
+          stand-head: PLAYER_HEAD
+          texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNDIzZjY1MmNkNTNhNjIxZjY4ODAxZmFhN2FkNzIyNjFlNjBlY2I0N2IyNTUxN2ZjMTdlODg0YzI0YjhlNzlmOSJ9fX0="
+          clickable: true
+          y-distance: 0.0
+        '2':
+          stand-head: OAK_FENCE
+          y-distance: -0.3
+        '3':
+          stand-head: OAK_FENCE
+          y-distance: -0.7
+        '5':
+          hologram: "&e&lRIGHT CLICK"
+          y-distance: 1
+        '6':
+          hologram: "&bMailBox"
+          y-distance: 1.3
+
+    mailbox-rustic:
+      permission: "ultramailbox.mailbox.rustic"
+      mailbox-stand:
+        '1':
+          stand-head: PLAYER_HEAD
+          texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvZDZhYWVmMDEyMGFmNzFiYTNiODNmYmRkYWJjMzM0YmM2M2YyMzExNTk5Njk4YTMxODI0M2JlNjlmMDYwN2RhMyJ9fX0="
+          clickable: true
+          y-distance: 0.0
+        '2':
+          stand-head: COBBLESTONE_WALL
+          y-distance: -0.4
+        '3':
+          stand-head: COBBLESTONE_WALL
+          y-distance: -0.84
+        '4':
+          hologram: "&e&lRIGHT CLICK"
+          y-distance: 1
+        '5':
+          hologram: "&bMailBox"
+          y-distance: 1.3
+
+    mailbox-marine:
+      permission: "ultramailbox.mailbox.marine"
+      mailbox-stand:
+        '1':
+          stand-head: PLAYER_HEAD
+          texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvYWI3NWFlMjU2NzNiODAyYjE3YTJjMDhkMjI0NjExN2E2ZDMzNTMxZDZiY2RlOTA4ZGQ1YjBiMTg4MDAzYjMzMyJ9fX0="
+          clickable: true
+          y-distance: 0.0
+        '2':
+          stand-head: ANVIL
+          y-distance: -0.4
+        '3':
+          stand-head: PISTON
+          y-distance: -0.84
+        '4':
+          hologram: "&e&lRIGHT CLICK"
+          y-distance: 1
+        '5':
+          hologram: "&bMailBox"
+          y-distance: 1.3
+
+    mailbox-moss:
+      permission: "ultramailbox.mailbox.moss"
+      mailbox-stand:
+        '1':
+          stand-head: PLAYER_HEAD
+          texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvYWQ4ODRhZTNkYzk2YmRmMmQ0Zjk4ZDQzOTVjZjVlMDRiYWMzODQ5NTAyODI0ODZlNGEyYjNlMWZhN2NiMThjMCJ9fX0="
+          clickable: true
+          y-distance: 0.0
+        '2':
+          stand-head: PRISMARINE_WALL
+          y-distance: -0.3
+        '3':
+          stand-head: PRISMARINE_WALL
+          y-distance: -0.63
+        '4':
+          stand-head: DARK_PRISMARINE_SLAB
+          y-distance: -0.84
+        '5':
+          hologram: "&e&lRIGHT CLICK"
+          y-distance: 1
+        '6':
+          hologram: "&bMailBox"
+          y-distance: 1.3
+
+  # - MailBox Inventory's
+  # These are all the available inventories, in any inventory you can add more
+  # e items as well as actions for each item, follow the format.
+  inventorys:
+    mailbox-gui:
+      size: 54
+      title: "&8MailBox - &nYour letters"
+      letter-book:
+        id: WRITABLE_BOOK
+        display_name: "&aLetter of %player%"
+        lore:
+          - '&8%date%'
+          - ''
+          - '%read%'
+          - ''
+          - '&7(Right click to delete)'
+          - ' &e➟ Left Click to open      '
+
+      letter-item:
+        id: WRITABLE_BOOK
+        display_name: "&aGif of %player%"
+        lore:
+          - '&8%date%'
+          - ''
+          - '&7(Right click to delete)'
+          - ' &e➟ Left Click to get     '
+      items:
+        '1':
+          id: BLACK_STAINED_GLASS_PANE
+          slots:
+            - 0
+            - 1
+            - 2
+            - 3
+            - 4
+            - 5
+            - 6
+            - 7
+            - 8
+            - 9
+            - 17
+            - 18
+            - 26
+            - 27
+            - 35
+            - 36
+            - 44
+            - 46
+            - 47
+            - 51
+          display_name: " "
+        '2':
+          id: BARRIER
+          slot: 49
+          display_name: "&cClose Menu"
+          actions:
+            - '[SOUND] BLOCK_LEVER_CLICK;10;1'
+            - '[CLOSE]'
+        '3':
+          id: HOPPER
+          slot: 53
+          display_name: "&aClean Mailbox"
+          lore:
+            - '&8MailBox'
+            - ''
+            - '&fDelete all the letters you '
+            - '&fcurrently have in your mailbox.   '
+            - ''
+            - ' &c¡You will not be able to recover  '
+            - ' &cthe letters you eliminate!'
+            - ''
+            - ' &e➟ Left Click to clean '
+          actions:
+            - '[CLEAN_MAILBOX]'
+        '6':
+          id: REPEATER
+          slot: 52
+          display_name: "&aMailBox Options"
+          lore:
+            - '&8MailBox'
+            - ''
+            - '&fModify some available options '
+            - '&fto personalize your mailbox.   '
+            - ''
+            - ' &e➟ Left Click to see options '
+          actions:
+            - '[MENU] MAILBOX_OPTIONS'
+            - '[SOUND] BLOCK_LEVER_CLICK;10;1'
+        '5':
+          id: WRITABLE_BOOK
+          slot: 45
+          display_name: "&aSend a Letter"
+          lore:
+            - '&8MailBox'
+            - ''
+            - '&fSend a letter to any player'
+            - '&fwho has a mailbox.'
+            - ''
+            - ' &7You need to have a written book   '
+            - ' &7or item to send it.'
+            - ''
+            - ' &e➟ Left Click to menu '
+          actions:
+            - '[MENU] SELECT_PLAYER'
+            - '[SOUND] BLOCK_LEVER_CLICK;10;1'
+    mailbox-customize:
+      size: 54
+      title: "&8MailBox - &nCustomize"
+      items:
+        '1':
+          id: BLACK_STAINED_GLASS_PANE
+          slots:
+            - 0
+            - 1
+            - 2
+            - 3
+            - 4
+            - 5
+            - 6
+            - 7
+            - 8
+            - 9
+            - 17
+            - 18
+            - 26
+            - 27
+            - 35
+            - 36
+            - 44
+            - 46
+            - 47
+            - 51
+            - 52
+            - 53
+          display_name: " "
+        '2':
+          id: PLAYER_HEAD
+          slot: 45
+          texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvYmQ2OWUwNmU1ZGFkZmQ4NGU1ZjNkMWMyMTA2M2YyNTUzYjJmYTk0NWVlMWQ0ZDcxNTJmZGM1NDI1YmMxMmE5In19fQ=="
+          display_name: "&a ◂ | Return to Options menu"
+          actions:
+            - '[SOUND] BLOCK_LEVER_CLICK;10;1'
+            - '[MENU] MAILBOX_OPTIONS'
+        '3':
+          id: BARRIER
+          slot: 49
+          display_name: "&cClose Menu"
+          actions:
+            - '[SOUND] BLOCK_LEVER_CLICK;10;1'
+            - '[CLOSE]'
+        '4':
+          id: PLAYER_HEAD
+          slot: 20
+          texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvYjRiZDlkZDEyOGM5NGMxMGM5NDVlYWRhYTM0MmZjNmQ5NzY1ZjM3YjNkZjJlMzhmN2IwNTZkYzdjOTI3ZWQifX19"
+          display_name: "&aSimple MailBox"
+          lore:
+            - '&8MailBox Customize'
+            - ''
+            - '&fChange your mailbox to'
+            - '&fthe original color.'
+            - ''
+            - ' &e➟ Left Click change     '
+          actions:
+            - '[MAILBOX-STAND] mailbox-default'
+            - '[SOUND] BLOCK_LEVER_CLICK;10;1'
+            - '[CLOSE]'
+        '5':
+          id: PLAYER_HEAD
+          slot: 21
+          texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNDIzZjY1MmNkNTNhNjIxZjY4ODAxZmFhN2FkNzIyNjFlNjBlY2I0N2IyNTUxN2ZjMTdlODg0YzI0YjhlNzlmOSJ9fX0="
+          display_name: "&aRainbow MailBox"
+          lore:
+            - '&8MailBox Customize'
+            - ''
+            - '&fChange your mailbox style    '
+            - '&fto a color Rainbow.'
+            - ''
+            - ' &7You can buy this skin     '
+            - ' &7in the server store.   '
+            - ''
+            - ' &e➟ Left Click change     '
+          actions:
+            - '[MAILBOX-STAND] mailbox-rainbow'
+            - '[SOUND] BLOCK_LEVER_CLICK;10;1'
+            - '[CLOSE]'
+        '6':
+          id: PLAYER_HEAD
+          slot: 22
+          texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvZDZhYWVmMDEyMGFmNzFiYTNiODNmYmRkYWJjMzM0YmM2M2YyMzExNTk5Njk4YTMxODI0M2JlNjlmMDYwN2RhMyJ9fX0="
+          display_name: "&aRustic MailBox"
+          lore:
+            - '&8MailBox Customize'
+            - ''
+            - '&fChange your mailbox style    '
+            - '&fto a color Rainbow.'
+            - ''
+            - ' &7You can buy this skin     '
+            - ' &7in the server store.   '
+            - ''
+            - ' &e➟ Left Click change     '
+          actions:
+            - '[MAILBOX-STAND] mailbox-rustic'
+            - '[SOUND] BLOCK_LEVER_CLICK;10;1'
+            - '[CLOSE]'
+        '7':
+          id: PLAYER_HEAD
+          slot: 23
+          texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvYWI3NWFlMjU2NzNiODAyYjE3YTJjMDhkMjI0NjExN2E2ZDMzNTMxZDZiY2RlOTA4ZGQ1YjBiMTg4MDAzYjMzMyJ9fX0="
+          display_name: "&aMarine MailBox"
+          lore:
+            - '&8MailBox Customize'
+            - ''
+            - '&fChange your mailbox style    '
+            - '&fto a color Rainbow.'
+            - ''
+            - ' &7You can buy this skin     '
+            - ' &7in the server store.   '
+            - ''
+            - ' &e➟ Left Click change     '
+          actions:
+            - '[MAILBOX-STAND] mailbox-marine'
+            - '[SOUND] BLOCK_LEVER_CLICK;10;1'
+            - '[CLOSE]'
+        '8':
+          id: PLAYER_HEAD
+          slot: 24
+          texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvYWQ4ODRhZTNkYzk2YmRmMmQ0Zjk4ZDQzOTVjZjVlMDRiYWMzODQ5NTAyODI0ODZlNGEyYjNlMWZhN2NiMThjMCJ9fX0="
+          display_name: "&aMoss MailBox"
+          lore:
+            - '&8MailBox Customize'
+            - ''
+            - '&fChange your mailbox style    '
+            - '&fto a color Rainbow.'
+            - ''
+            - ' &7You can buy this skin     '
+            - ' &7in the server store.   '
+            - ''
+            - ' &e➟ Left Click change     '
+          actions:
+            - '[MAILBOX-STAND] mailbox-moss'
+            - '[SOUND] BLOCK_LEVER_CLICK;10;1'
+            - '[CLOSE]'
+    confirm-letter-gui:
+      size: 54
+      title: "&8MailBox - &nConfirm Letter"
+      letter-slot: 22
+      letter-slot-item:
+        id: RED_STAINED_GLASS_PANE
+        display_name: "&cPlace your written book or gif here"
+      items:
+        '1':
+          id: BLACK_STAINED_GLASS_PANE
+          slots:
+            - 0
+            - 1
+            - 2
+            - 3
+            - 4
+            - 5
+            - 6
+            - 7
+            - 8
+            - 9
+            - 17
+            - 18
+            - 26
+            - 27
+            - 35
+            - 36
+            - 44
+            - 46
+            - 47
+            - 51
+            - 52
+            - 53
+          display_name: " "
+        '2':
+          id: PLAYER_HEAD
+          slot: 45
+          texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvYmQ2OWUwNmU1ZGFkZmQ4NGU1ZjNkMWMyMTA2M2YyNTUzYjJmYTk0NWVlMWQ0ZDcxNTJmZGM1NDI1YmMxMmE5In19fQ=="
+          display_name: "&a ◂ | Return to Mailbox menu"
+          actions:
+            - '[SOUND] BLOCK_LEVER_CLICK;10;1'
+            - '[MENU] MAILBOX'
+        '3':
+          id: BARRIER
+          slot: 49
+          display_name: "&cClose Menu"
+          actions:
+            - '[SOUND] BLOCK_LEVER_CLICK;10;1'
+            - '[CLOSE]'
+        '4':
+          id: PLAYER_HEAD
+          slot: 29
+          texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvZWQwYTE0MjA4NDRjZTIzN2E0NWQyZTdlNTQ0ZDEzNTg0MWU5ZjgyZDA5ZTIwMzI2N2NmODg5NmM4NTE1ZTM2MCJ9fX0="
+          display_name: "&cDecline Letter ✘"
+          lore:
+            - '&8MailBox'
+            - ''
+            - '&7The card will not be '
+            - '&7sent to the player.'
+            - ''
+            - ' &e➟ Left Click confirm  '
+          actions:
+            - '[SOUND] BLOCK_LEVER_CLICK;10;1'
+            - '[DECLINE]'
+        '5':
+          id: PLAYER_HEAD
+          slot: 33
+          texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvYTkyZTMxZmZiNTljOTBhYjA4ZmM5ZGMxZmUyNjgwMjAzNWEzYTQ3YzQyZmVlNjM0MjNiY2RiNDI2MmVjYjliNiJ9fX0="
+          display_name: "&aAccept Letter ✔"
+          lore:
+            - '&8MailBox'
+            - ''
+            - '&fMake sure to place the'
+            - '&fletter on the red glass'
+            - ''
+            - '&7 The writen book will be sent to the    '
+            - '&7 person you selected.'
+            - ''
+            - ' &e➟ Left Click confirm'
+          actions:
+            - '[ACCEPT]'
+
+    mailbox-options:
+      size: 54
+      title: "&8MailBox - &nOptions"
+      mailbox-status:
+        enable: "&aEnable"
+        disable: "&cDisable"
+      items:
+        '1':
+          id: BLACK_STAINED_GLASS_PANE
+          slots:
+            - 0
+            - 1
+            - 2
+            - 3
+            - 4
+            - 5
+            - 6
+            - 7
+            - 8
+            - 9
+            - 17
+            - 18
+            - 26
+            - 27
+            - 35
+            - 36
+            - 44
+            - 46
+            - 47
+            - 51
+            - 52
+            - 53
+          display_name: " "
+        '2':
+          id: BARRIER
+          slot: 49
+          display_name: "&cClose Menu"
+          actions:
+            - '[SOUND] BLOCK_LEVER_CLICK;10;1'
+            - '[CLOSE]'
+        '3':
+          id: PLAYER_HEAD
+          slot: 45
+          texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvYmQ2OWUwNmU1ZGFkZmQ4NGU1ZjNkMWMyMTA2M2YyNTUzYjJmYTk0NWVlMWQ0ZDcxNTJmZGM1NDI1YmMxMmE5In19fQ=="
+          display_name: "&a ◂ | Return to Mailbox menu"
+          actions:
+            - '[SOUND] BLOCK_LEVER_CLICK;10;1'
+            - '[MENU] MAILBOX'
+        '4':
+          id: REDSTONE
+          slot: 20
+          display_name: "&aDisable MailBox"
+          lore:
+            - '&8MailBox Options'
+            - ''
+            - '&7Disable you Mailbox will        '
+            - '&7not be able to receive letters.  '
+            - ''
+            - ' &8▪ &fCurrent: %status-disable%'
+            - ''
+            - ' &e➟ Left Click to change  '
+          actions:
+            - '[OPTIONS] DISABLE_MAILBOX'
+            - '[SOUND] BLOCK_LEVER_CLICK;10;1'
+        '5':
+          id: ARMOR_STAND
+          slot: 21
+          display_name: "&aCustomize MailBox"
+          lore:
+            - '&8MailBox Options'
+            - ''
+            - '&fChange the appearance       '
+            - '&fof your mailbox.  '
+            - ''
+            - ' &7You can buy more skins  '
+            - ' &7in the server store.'
+            - ''
+            - ' &e➟ Left Click to menu '
+          actions:
+            - '[MENU] MAILBOX_CUSTOMIZE'
+            - '[SOUND] BLOCK_LEVER_CLICK;10;1'
+        '6':
+          id: PAPER
+          slot: 23
+          display_name: "&aMessages MailBox"
+          lore:
+            - '&8MailBox Options'
+            - ''
+            - '&7Desactivate the messages that       '
+            - '&7you receive when a letter arrives.  '
+            - ''
+            - ' &8▪ &fCurrent: %status-message-disabled%'
+            - ''
+            - ' &e➟ Left Click to change '
+          actions:
+            - '[OPTIONS] DISABLE_MESSAGES'
+            - '[SOUND] BLOCK_LEVER_CLICK;10;1'
+        '7':
+          id: BLAZE_POWDER
+          slot: 24
+          display_name: "&aParticles MailBox"
+          lore:
+            - '&8MailBox Options'
+            - ''
+            - '&7Desactivate the particles that        '
+            - '&7appear in your mailbox.  '
+            - ''
+            - ' &8▪ &fCurrent: %status-particles-disabled%'
+            - ''
+            - ' &e➟ Left Click to change '
+          actions:
+            - '[OPTIONS] DISABLE_PARTICLES'
+            - '[SOUND] BLOCK_LEVER_CLICK;10;1'
+
+    select-player-gui:
+      size: 54
+      title: "&8MailBox - &nSelect Player"
+      select-head:
+        id: PLAYER_HEAD
+        owner: "%player%"
+        display_name: "&e%player%'s &a✔"
+
+      items:
+        '1':
+          id: BLACK_STAINED_GLASS_PANE
+          slots:
+            - 0
+            - 1
+            - 2
+            - 3
+            - 4
+            - 5
+            - 6
+            - 7
+            - 8
+            - 9
+            - 17
+            - 18
+            - 26
+            - 27
+            - 35
+            - 36
+            - 44
+            - 46
+            - 47
+            - 51
+            - 52
+            - 53
+        '2':
+          id: BARRIER
+          slot: 49
+          display_name: "&cClose Menu"
+          actions:
+            - '[SOUND] BLOCK_LEVER_CLICK;10;1'
+            - '[CLOSE]'
+        '3':
+          id: PLAYER_HEAD
+          slot: 45
+          texture: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvYmQ2OWUwNmU1ZGFkZmQ4NGU1ZjNkMWMyMTA2M2YyNTUzYjJmYTk0NWVlMWQ0ZDcxNTJmZGM1NDI1YmMxMmE5In19fQ=="
+          display_name: "&a ◂ | Return to Mailbox menu"
+          actions:
+            - '[SOUND] BLOCK_LEVER_CLICK;10;1'
+            - '[MENU] MAILBOX'
+        '4':
+          id: OAK_BUTTON
+          slot: 50
+          display_name: "&aNext Page"
+          actions:
+            - '[SOUND] BLOCK_LEVER_CLICK;10;1'
+            - '[NEXT_PAGE]'
+        '5':
+          id: OAK_BUTTON
+          slot: 48
+          display_name: "&aOld Page"
+          actions:
+            - '[SOUND] BLOCK_LEVER_CLICK;10;1'
+            - '[OLD_PAGE]'
+        '6':
+          id: OAK_SIGN
+          slot: 53
+          display_name: "&aSearch Player"
+          lore:
+            - '&8MailBox Select Player'
+            - ''
+            - '&fEasier send a letter to a player '
+            - '&fby write their name in chat.'
+            - ''
+            - ' &e➟ Left Click to search'
+          actions:
+            - '[SOUND] BLOCK_LEVER_CLICK;10;1'
+            - '[SEARCH_PLAYER]'
